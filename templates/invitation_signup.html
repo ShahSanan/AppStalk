@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sign Up - Invitation{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-gray-100 to-blue-100 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-md w-full space-y-8 bg-white p-8 sm:p-10 rounded-xl shadow-lg">
+    <div>
+      {# You can add your logo here if you have one #}
+      <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
+        Create your account
+      </h2>
+      <p class="mt-2 text-center text-sm text-gray-600">
+        You've been invited by <span class="font-medium text-indigo-600">{{ invitation.inviting_freelancer.username }}</span> to join a project.
+      </p>
+    </div>
+
+    <form class="mt-8 space-y-6" method="POST" action="{% url 'accept_invitation_signup' token=token %}">
+      {% csrf_token %}
+
+      {# Render form errors non-field specific #}
+      {% if form.non_field_errors %}
+        <div class="bg-red-50 border-l-4 border-red-400 p-4 mb-4">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-red-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm-.707-4.707l-4-4a.5.5 0 11.707-.707L9.5 11.793l4.793-4.794a.5.5 0 11.707.707l-5.5 5.5a.5.5 0 01-.707 0z" clip-rule="evenodd" />
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm text-red-700">
+                        Please correct the errors below.
+                        <ul class="list-disc list-inside text-sm text-red-700">
+                        {% for error in form.non_field_errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                        </ul>
+                    </p>
+                </div>
+            </div>
+        </div>
+      {% endif %}
+
+      <div class="rounded-md shadow-sm -space-y-px">
+        {# Username Field #}
+        <div>
+          <label for="id_username" class="sr-only">Username</label>
+          <input id="id_username" name="username" type="text" autocomplete="username" required
+                 class="appearance-none rounded-none relative block w-full px-3 py-2 border {% if form.username.errors %}border-red-500{% else %}border-gray-300{% endif %} placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
+                 placeholder="Username" value="{{ form.username.value|default:'' }}">
+          {% if form.username.errors %}
+              <p class="text-red-500 text-xs italic mt-1 ml-1">{{ form.username.errors|striptags }}</p>
+          {% endif %}
+        </div>
+
+         {# Email Field #}
+        <div>
+          <label for="id_email" class="sr-only">Email address</label>
+          <input id="id_email" name="email" type="email" autocomplete="email" required
+                 class="appearance-none rounded-none relative block w-full px-3 py-2 border {% if form.email.errors %}border-red-500{% else %}border-gray-300{% endif %} placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
+                 placeholder="Email address" value="{{ form.email.value|default:'' }}">
+           {% if form.email.errors %}
+              <p class="text-red-500 text-xs italic mt-1 ml-1">{{ form.email.errors|striptags }}</p>
+          {% endif %}
+        </div>
+
+        {# Password Field 1 #}
+        <div>
+          <label for="id_password1" class="sr-only">Password</label>
+          <input id="id_password1" name="password" type="password" autocomplete="new-password" required
+                 class="appearance-none rounded-none relative block w-full px-3 py-2 border {% if form.password.errors %}border-red-500{% else %}border-gray-300{% endif %} placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
+                 placeholder="Password">
+          {% if form.password.errors %}
+             <p class="text-red-500 text-xs italic mt-1 ml-1">{{ form.password.errors|striptags }}</p>
+          {% endif %}
+        </div>
+
+         {# Password Field 2 #}
+        <div>
+          <label for="id_password2" class="sr-only">Confirm Password</label>
+          <input id="id_password2" name="password2" type="password" autocomplete="new-password" required
+                 class="appearance-none rounded-none relative block w-full px-3 py-2 border {% if form.password2.errors %}border-red-500{% else %}border-gray-300{% endif %} placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
+                 placeholder="Confirm password">
+           {% if form.password2.errors %}
+               <p class="text-red-500 text-xs italic mt-1 ml-1">{{ form.password2.errors|striptags }}</p>
+           {% endif %}
+        </div>
+      </div>
+
+      {# Optional: Add help text from form fields if needed #}
+      {% if form.password.help_text %}
+         <p class="mt-2 text-xs text-gray-500">{{ form.password.help_text|safe }}</p>
+      {% endif %}
+
+      <div>
+        <button type="submit" class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+          Sign up and join project
+        </button>
+      </div>
+    </form>
+
+    <p class="mt-4 text-center text-sm text-gray-600">
+        Already have an account?
+        <a href="{% url 'login' %}" class="font-medium text-indigo-600 hover:text-indigo-500">
+        Log in
+        </a>
+         {# Note: Logging in won't automatically link them via the invite currently #}
+    </p>
+
+  </div>
+</div>
+{% endblock %}

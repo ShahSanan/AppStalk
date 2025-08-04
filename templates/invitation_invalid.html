@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Invalid Invitation{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-gray-100 to-red-100 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-md w-full space-y-8 bg-white p-8 sm:p-10 rounded-xl shadow-lg text-center">
+    <div>
+      <svg class="mx-auto h-12 w-12 text-red-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+      </svg>
+      <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
+        Invitation Invalid
+      </h2>
+      <p class="mt-2 text-center text-sm text-gray-600">
+        {% if reason == 'not_found' %}
+          The invitation link you used could not be found. It might have been mistyped or deleted.
+        {% elif reason == 'expired' %}
+          This invitation link has expired. Please ask for a new one.
+        {% elif reason == 'accepted' %}
+          This invitation link has already been used.
+        {% else %}
+          This invitation link is no longer valid.
+        {% endif %}
+      </p>
+       <div class="mt-6">
+         <a href="{% url 'home' %}" class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+            Go to Homepage
+         </a>
+       </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

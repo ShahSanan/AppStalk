@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Application</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .typing-dots .dot {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: #9ca3af;
+            margin: 0 1px;
+            animation: typing-blink 1.4s infinite both;
+        }
+        .typing-dots .dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots .dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing-blink {
+            0% { opacity: 0.2; }
+            20% { opacity: 1; }
+            100% { opacity: 0.2; }
+        }
+
+        .scrollbar-thin {
+            scrollbar-width: thin;
+            scrollbar-color: #9ca3af #e5e7eb;
+        }
+        .scrollbar-thin::-webkit-scrollbar {
+            width: 8px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-track {
+            background: #e5e7eb;
+            border-radius: 20px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+            background-color: #9ca3af;
+            border-radius: 20px;
+            border: 2px solid #e5e7eb;
+        }
+
+        .menu-transition {
+            transition: all 0.2s ease-out;
+            transform: scale(0.95);
+            opacity: 0;
+        }
+        .menu-transition.active {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .message-enter {
+            animation: messageEnter 0.3s ease-out;
+        }
+        @keyframes messageEnter {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-100 via-gray-50 to-blue-100">
+    <div class="flex justify-center items-center min-h-screen p-4">
+        <div class="w-full max-w-3xl bg-white rounded-xl shadow-2xl h-[85vh] flex flex-col overflow-hidden border border-gray-200">
+            <!-- Chat Header -->
+            <div class="p-4 border-b border-gray-200 bg-white flex items-center justify-between space-x-3">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-bold">
+                        U
+                    </div>
+                    <div>
+                        <h2 class="font-semibold text-gray-800 text-lg">John Doe</h2>
+                        <p class="text-xs text-green-500 font-medium">Online</p>
+                    </div>
+                </div>
+
+                <!-- Header Options Menu -->
+                <div class="relative">
+                    <button id="optionsBtn" class="p-2 text-gray-500 hover:text-blue-600 hover:bg-gray-100 rounded-full transition-colors duration-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
+                        </svg>
+                    </button>
+                    <div id="optionsMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl border border-gray-200 py-1 z-20 menu-transition">
+                        <button id="clearChatBtn" class="flex items-center w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-red-700 space-x-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                            <span>Clear chat</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Messages Section -->
+            <div class="flex-1 p-6 space-y-4 overflow-y-auto scrollbar-thin bg-gradient-to-b from-white to-gray-50" id="chat-messages">
+                <!-- Sample messages -->
+                <div class="flex justify-start group message-item message-enter">
+                    <div class="flex items-end max-w-xs md:max-w-md space-x-2 space-x-reverse">
+                        <div class="bg-gray-200 text-gray-800 rounded-t-xl rounded-br-xl p-3 shadow-md break-words">
+                            <p class="text-sm">Hey there! How are you doing?</p>
+                            <span class="text-xs text-gray-500 mt-1 block text-right opacity-70">10:30 AM</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end group message-item message-enter">
+                    <div class="flex items-end max-w-xs md:max-w-md flex-row-reverse space-x-2 space-x-reverse">
+                        <div class="bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-t-xl rounded-bl-xl p-3 shadow-md break-words">
+                            <p class="text-sm">I'm doing great! Just working on that project we discussed.</p>
+                            <span class="text-xs text-blue-200 mt-1 block text-right opacity-70">10:32 AM</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Typing Indicator -->
+                <div id="typing-indicator" class="hidden flex items-center space-x-2 justify-start pl-8">
+                    <span class="text-sm text-gray-500 italic">Typing</span>
+                    <div class="typing-dots">
+                        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Input Section -->
+            <div class="bg-gray-50 p-4 border-t border-gray-200 flex items-center space-x-3">
+                <div class="relative">
+                    <button id="attachBtn" class="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-100 rounded-full transition-colors duration-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                        </svg>
+                    </button>
+                    <div id="attachMenu" class="hidden absolute bottom-14 left-0 mb-2 w-48 bg-white rounded-lg shadow-xl border border-gray-200 py-1 z-10 menu-transition">
+                        <button class="flex items-center w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-gray-900 space-x-2" onclick="openAttachmentPicker('document')">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            <span>Document</span>
+                        </button>
+                        <button class="flex items-center w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-gray-900 space-x-2" onclick="openAttachmentPicker('media')">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            <span>Image/Video</span>
+                        </button>
+                    </div>
+                </div>
+                <input id="messageInput" type="text" placeholder="Type your message..." class="flex-1 border rounded-full px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm" autocomplete="off" />
+                <button id="sendBtn" class="bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-full transition-shadow shadow-md focus:outline-none focus:ring-2 focus:ring-blue-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 transform rotate-45" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path d="M12 19l9 2-9-18-9 18 9-2z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden File Input -->
+    <input type="file" id="hiddenFileInput" style="display:none" />
+
+    <!-- File Preview Modal -->
+    <div id="filePreviewModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg p-4 max-w-md w-full max-h-[90vh] overflow-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold" id="previewFileName"></h3>
+                <button id="closePreviewBtn" class="text-gray-500 hover:text-gray-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div id="previewContent" class="flex flex-col items-center">
+                <!-- Preview content will be inserted here -->
+            </div>
+            <div class="mt-4 flex justify-end">
+                <button id="sendFileBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md">
+                    Send File
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const attachBtn = document.getElementById('attachBtn');
+        const attachMenu = document.getElementById('attachMenu');
+        const optionsBtn = document.getElementById('optionsBtn');
+        const optionsMenu = document.getElementById('optionsMenu');
+        const clearChatBtn = document.getElementById('clearChatBtn');
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const chatMessages = document.getElementById('chat-messages');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const hiddenFileInput = document.getElementById('hiddenFileInput');
+        const filePreviewModal = document.getElementById('filePreviewModal');
+        const closePreviewBtn = document.getElementById('closePreviewBtn');
+        const sendFileBtn = document.getElementById('sendFileBtn');
+        const previewContent = document.getElementById('previewContent');
+        const previewFileName = document.getElementById('previewFileName');
+
+        // State
+        let pendingFile = null;
+        let pendingFileUrl = null;
+        let typingTimer;
+        const typingTimeout = 1500;
+        let isTyping = false;
+
+        // Initialize WebSocket connection (simulated for demo)
+        function connectWebSocket() {
+            console.log("WebSocket connection established (simulated)");
+        }
+
+        // Message Functions
+        function sendMessage() {
+            const text = messageInput.value.trim();
+            if (!text) return;
+
+            createMessageElement(text, true);
+            messageInput.value = '';
+            scrollToBottom();
+
+            // Simulate response after 1 second
+            setTimeout(() => {
+                createMessageElement("Thanks for your message!", false);
+                scrollToBottom();
+            }, 1000);
+        }
+
+        function createMessageElement(text, isSender, timestamp = null) {
+            const messageWrapper = document.createElement('div');
+            messageWrapper.classList.add('flex', isSender ? 'justify-end' : 'justify-start', 'group', 'message-item', 'message-enter');
+            
+            const messageContent = document.createElement('div');
+            messageContent.classList.add('flex', 'items-end', 'max-w-xs', 'md:max-w-md', 'space-x-2', 'space-x-reverse');
+            if (isSender) messageContent.classList.add('flex-row-reverse');
+
+            const bubble = document.createElement('div');
+            bubble.classList.add('p-3', 'shadow-md', 'break-words');
+            if (isSender) {
+                bubble.classList.add('bg-gradient-to-r', 'from-blue-500', 'to-blue-600', 'text-white', 'rounded-t-xl', 'rounded-bl-xl');
+            } else {
+                bubble.classList.add('bg-gray-200', 'text-gray-800', 'rounded-t-xl', 'rounded-br-xl');
+            }
+
+            const textPara = document.createElement('p');
+            textPara.classList.add('text-sm');
+            textPara.textContent = text;
+            bubble.appendChild(textPara);
+
+            const time = timestamp || new Date();
+            const timestampSpan = document.createElement('span');
+            timestampSpan.classList.add('text-xs', isSender ? 'text-blue-200' : 'text-gray-500', 'mt-1', 'block', 'text-right', 'opacity-70');
+            timestampSpan.textContent = time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            bubble.appendChild(timestampSpan);
+
+            messageContent.appendChild(bubble);
+            messageWrapper.appendChild(messageContent);
+            chatMessages.insertBefore(messageWrapper, typingIndicator);
+            scrollToBottom();
+        }
+
+        function createFileMessageElement(filename, mimeType, fileUrl, isSender, timestamp = null) {
+            const messageWrapper = document.createElement('div');
+            messageWrapper.classList.add('flex', isSender ? 'justify-end' : 'justify-start', 'group', 'message-item', 'message-enter');
+            
+            const messageContent = document.createElement('div');
+            messageContent.classList.add('flex', 'items-end', 'max-w-xs', 'md:max-w-md', 'space-x-2', 'space-x-reverse');
+            if (isSender) messageContent.classList.add('flex-row-reverse');
+
+            const bubble = document.createElement('div');
+            bubble.classList.add('p-3', 'shadow-md');
+            if (isSender) {
+                bubble.classList.add('bg-gradient-to-r', 'from-blue-500', 'to-blue-600', 'text-white', 'rounded-t-xl', 'rounded-bl-xl');
+            } else {
+                bubble.classList.add('bg-gray-200', 'text-gray-800', 'rounded-t-xl', 'rounded-br-xl');
+            }
+
+            if (mimeType.startsWith('image/')) {
+                const imgContainer = document.createElement('div');
+                imgContainer.classList.add('cursor-pointer');
+                imgContainer.onclick = () => showFilePreview(filename, fileUrl, 'image');
+                
+                const img = document.createElement('img');
+                img.src = fileUrl;
+                img.alt = filename;
+                img.classList.add('max-w-[200px]', 'max-h-[200px]', 'rounded-lg');
+                imgContainer.appendChild(img);
+                
+                const caption = document.createElement('p');
+                caption.textContent = filename;
+                caption.classList.add('text-xs', isSender ? 'text-blue-100' : 'text-gray-600', 'mt-1', 'break-all');
+                
+                bubble.appendChild(imgContainer);
+                bubble.appendChild(caption);
+            } else if (mimeType.startsWith('video/')) {
+                const videoContainer = document.createElement('div');
+                videoContainer.classList.add('cursor-pointer');
+                videoContainer.onclick = () => showFilePreview(filename, fileUrl, 'video');
+                
+                const video = document.createElement('video');
+                video.src = fileUrl;
+                video.controls = true;
+                video.classList.add('max-w-[200px]', 'max-h-[200px]', 'rounded-lg');
+                videoContainer.appendChild(video);
+                
+                const caption = document.createElement('p');
+                caption.textContent = filename;
+                caption.classList.add('text-xs', isSender ? 'text-blue-100' : 'text-gray-600', 'mt-1', 'break-all');
+                
+                bubble.appendChild(videoContainer);
+                bubble.appendChild(caption);
+            } else {
+                const linkContainer = document.createElement('a');
+                linkContainer.href = fileUrl;
+                linkContainer.target = '_blank';
+                linkContainer.download = filename;
+                linkContainer.classList.add('flex', 'items-center', 'space-x-2', 'no-underline');
+                
+                const fileIcon = document.createElement('div');
+                fileIcon.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 ${isSender ? 'text-blue-300' : 'text-gray-400'}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                `;
+                
+                const fileName = document.createElement('span');
+                fileName.textContent = filename;
+                fileName.classList.add('text-sm', isSender ? 'text-white' : 'text-gray-800', 'break-all');
+                
+                linkContainer.appendChild(fileIcon);
+                linkContainer.appendChild(fileName);
+                bubble.appendChild(linkContainer);
+            }
+
+            const time = timestamp || new Date();
+            const timestampSpan = document.createElement('span');
+            timestampSpan.classList.add('text-xs', isSender ? 'text-blue-200' : 'text-gray-500', 'mt-1', 'block', 'text-right', 'opacity-70');
+            timestampSpan.textContent = time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            bubble.appendChild(timestampSpan);
+
+            messageContent.appendChild(bubble);
+            messageWrapper.appendChild(messageContent);
+            chatMessages.insertBefore(messageWrapper, typingIndicator);
+            scrollToBottom();
+        }
+
+        // File Attachment Functions
+        function openAttachmentPicker(type) {
+            hiddenFileInput.accept = type === 'media' 
+                ? 'image/*,video/*' 
+                : '.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip,.rar,.ppt,.pptx';
+            
+            hiddenFileInput.onchange = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                pendingFile = file;
+                pendingFileUrl = URL.createObjectURL(file);
+                showFilePreview(file.name, pendingFileUrl, file.type.split('/')[0]);
+                
+                hiddenFileInput.value = '';
+            };
+            
+            hiddenFileInput.click();
+        }
+
+        function showFilePreview(filename, fileUrl, fileType) {
+            previewFileName.textContent = filename;
+            previewContent.innerHTML = '';
+            
+            if (fileType === 'image') {
+                const img = document.createElement('img');
+                img.src = fileUrl;
+                img.alt = filename;
+                img.classList.add('max-w-full', 'max-h-[70vh]', 'rounded-lg');
+                previewContent.appendChild(img);
+            } else if (fileType === 'video') {
+                const video = document.createElement('video');
+                video.src = fileUrl;
+                video.controls = true;
+                video.classList.add('max-w-full', 'max-h-[70vh]', 'rounded-lg');
+                previewContent.appendChild(video);
+            } else {
+                const icon = document.createElement('div');
+                icon.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-20 w-20 text-gray-400 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                `;
+                
+                const fileName = document.createElement('p');
+                fileName.textContent = filename;
+                fileName.classList.add('text-center', 'mt-2', 'text-gray-700', 'break-all');
+                
+                previewContent.appendChild(icon);
+                previewContent.appendChild(fileName);
+            }
+            
+            filePreviewModal.classList.remove('hidden');
+        }
+
+        function sendFile() {
+            if (!pendingFile || !pendingFileUrl) return;
+            
+            // In a real app, you would upload the file to your server here
+            // For this demo, we'll just simulate sending it
+            createFileMessageElement(
+                pendingFile.name,
+                pendingFile.type,
+                pendingFileUrl,
+                true
+            );
+            
+            // Simulate response after 1 second
+            setTimeout(() => {
+                createFileMessageElement(
+                    pendingFile.name,
+                    pendingFile.type,
+                    pendingFileUrl,
+                    false
+                );
+            }, 1000);
+            
+            // Clean up
+            URL.revokeObjectURL(pendingFileUrl);
+            pendingFile = null;
+            pendingFileUrl = null;
+            filePreviewModal.classList.add('hidden');
+        }
+
+        // UI Functions
+        function toggleMenu(menu, button) {
+            const isActive = menu.classList.contains('active');
+            
+            if (!isActive) {
+                closeAllMenus();
+                menu.classList.remove('hidden');
+                requestAnimationFrame(() => {
+                    menu.classList.add('active');
+                });
+            } else {
+                closeMenu(menu);
+            }
+        }
+
+        function closeMenu(menu) {
+            if (menu && menu.classList.contains('active')) {
+                menu.classList.remove('active');
+                menu.addEventListener('transitionend', () => {
+                    if (!menu.classList.contains('active')) {
+                        menu.classList.add('hidden');
+                    }
+                }, { once: true });
+            }
+        }
+
+        function closeAllMenus() {
+            closeMenu(attachMenu);
+            closeMenu(optionsMenu);
+        }
+
+        function scrollToBottom() {
+            setTimeout(() => {
+                const scrollThreshold = 150;
+                if (chatMessages.scrollHeight - chatMessages.scrollTop - chatMessages.clientHeight < scrollThreshold) {
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }
+            }, 50);
+        }
+
+        function handleTyping() {
+            if (!isTyping) {
+                isTyping = true;
+                typingIndicator.classList.remove('hidden');
+                typingIndicator.classList.add('flex');
+                scrollToBottom();
+            }
+            
+            clearTimeout(typingTimer);
+            typingTimer = setTimeout(() => {
+                isTyping = false;
+                typingIndicator.classList.add('hidden');
+                typingIndicator.classList.remove('flex');
+            }, typingTimeout);
+        }
+
+        function clearChat() {
+            if (confirm('Are you sure you want to clear all messages in this chat? This cannot be undone.')) {
+                const messageElements = chatMessages.querySelectorAll('.message-item');
+                messageElements.forEach(el => el.remove());
+                closeAllMenus();
+            }
+        }
+
+        // Event Listeners
+        sendBtn.addEventListener('click', sendMessage);
+        
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+        
+        messageInput.addEventListener('input', handleTyping);
+        
+        clearChatBtn.addEventListener('click', clearChat);
+        
+        attachBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleMenu(attachMenu, attachBtn);
+        });
+        
+        optionsBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleMenu(optionsMenu, optionsBtn);
+        });
+        
+        document.addEventListener('click', (e) => {
+            if (!attachMenu.contains(e.target) && !attachBtn.contains(e.target) &&
+                !optionsMenu.contains(e.target) && !optionsBtn.contains(e.target)) {
+                closeAllMenus();
+            }
+        });
+        
+        closePreviewBtn.addEventListener('click', () => {
+            filePreviewModal.classList.add('hidden');
+            if (pendingFileUrl) {
+                URL.revokeObjectURL(pendingFileUrl);
+                pendingFile = null;
+                pendingFileUrl = null;
+            }
+        });
+        
+        sendFileBtn.addEventListener('click', sendFile);
+
+        // Initialize
+        window.addEventListener('load', () => {
+            connectWebSocket();
+            scrollToBottom();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Log In - Professional Access{% endblock %}
+
+{% block content %}
+<style>
+  .login-form-container p {
+    margin-bottom: 1.25rem; 
+    position: relative;
+  }
+
+  .login-form-container label {
+    display: block;
+    font-weight: 500;
+    color: #374151; 
+    margin-bottom: 0.375rem;
+    font-size: 0.875rem;
+    transition: color 0.2s ease-in-out;
+  }
+  
+  .dark .login-form-container label {
+      color: #d1d5db; 
+  }
+
+  .login-form-container input[type="text"],
+  .login-form-container input[type="password"],
+  .login-form-container input[type="email"],
+  .login-form-container input[type="url"],
+  .login-form-container input[type="number"],
+  .login-form-container input[type="date"],
+  .login-form-container input[type="search"] {
+    appearance: none;
+    display: block;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid #d1d5db; 
+    border-radius: 0.5rem; 
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    background-color: #ffffff;
+    color: #111827; 
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+  }
+  
+  .dark .login-form-container input[type="text"],
+  .dark .login-form-container input[type="password"],
+  .dark .login-form-container input[type="email"],
+  .dark .login-form-container input[type="url"],
+  .dark .login-form-container input[type="number"],
+  .dark .login-form-container input[type="date"],
+  .dark .login-form-container input[type="search"] {
+      background-color: #374151; 
+      border-color: #4b5563; 
+      color: #f3f4f6; 
+      
+  }
+
+  .login-form-container input:focus {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    border-color: #4f46e5; 
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.3); 
+  }
+  
+  .dark .login-form-container input:focus {
+      border-color: #818cf8; 
+      box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.4);
+  }
+
+  .login-form-container .helptext {
+    font-size: 0.75rem;
+    color: #6b7280; 
+    margin-top: 0.25rem;
+    display: block;
+  }
+  
+  .dark .login-form-container .helptext {
+      color: #9ca3af;
+  }
+  
+  .login-form-container ul.errorlist {
+    list-style: none;
+    padding: 0;
+    margin: -0.75rem 0 0.75rem 0;
+    font-size: 0.875rem;
+    color: #dc2626; 
+  }
+  
+  .dark .login-form-container ul.errorlist {
+      color: #f87171; 
+  }
+
+  .login-form-container ul.errorlist li {
+    margin: 0;
+    padding: 0.1rem 0;
+  }
+
+  .submit-button-loading {
+    position: relative;
+    cursor: wait !important;
+    color: transparent !important;
+    opacity: 0.75;
+  }
+
+  .submit-button-loading::after {
+    content: '';
+    box-sizing: border-box;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1.25rem; 
+    height: 1.25rem; 
+    margin-top: -0.625rem;
+    margin-left: -0.625rem; 
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.4);
+    border-top-color: #ffffff;
+    animation: button-spinner 0.7s linear infinite;
+  }
+
+  @keyframes button-spinner {
+    to { transform: rotate(360deg); }
+  }
+</style>
+
+<div class="min-h-screen bg-gradient-to-b from-gray-50 to-gray-200 dark:from-gray-900 dark:to-black flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 transition-colors duration-300">
+  <div class="max-w-md w-full space-y-8">
+    
+    <div>
+      
+      <svg class="mx-auto h-12 w-auto text-indigo-600 dark:text-indigo-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+      </svg>
+
+      <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900 dark:text-white">
+        Sign in to your account
+      </h2>
+      <p class="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
+        Or
+        <a href="/signup" class="font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300 transition duration-150 ease-in-out">
+          Create A New Account
+        </a>
+      </p>
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 shadow-xl hover:shadow-2xl rounded-xl p-8 sm:p-10 transition-all duration-300 ease-in-out">
+      <form class="space-y-6 login-form-container" method="post" id="login-main-form">
+        {% csrf_token %}
+        
+        {{ form.as_p }}
+
+        <div class="flex items-center justify-between text-sm">
+          <div class="flex items-center">
+            
+          </div>
+          <div class="font-medium">
+            <a href="#" class="text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300 transition duration-150 ease-in-out">
+              Forgot your password?
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <button type="submit" id="login-submit-button" class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-semibold rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:bg-indigo-500 dark:hover:bg-indigo-600 dark:focus:ring-offset-gray-800 active:bg-indigo-800 dark:active:bg-indigo-700 transition duration-150 ease-in-out transform hover:scale-[1.01] active:scale-[0.99]">
+            <span class="absolute left-0 inset-y-0 flex items-center pl-3">
+              <svg class="h-5 w-5 text-indigo-500 dark:text-indigo-300 group-hover:text-indigo-400 dark:group-hover:text-indigo-200 transition ease-in-out duration-150" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v7a2 2 0 002 2h10a2 2 0 002-2v-7a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clip-rule="evenodd" />
+              </svg>
+            </span>
+            Log In
+          </button>
+        </div>
+      </form>
+    </div>
+
+
+  </div>
+</div>
+
+<script>
+  const loginFormElement = document.getElementById('login-main-form');
+  const submitButtonElement = document.getElementById('login-submit-button');
+
+  if (loginFormElement && submitButtonElement) {
+    loginFormElement.addEventListener('submit', function(event) {
+      if (loginFormElement.checkValidity && !loginFormElement.checkValidity()) {
+         return; 
+      }
+      
+      submitButtonElement.disabled = true;
+      submitButtonElement.classList.add('submit-button-loading');
+      
+      
+    });
+  }
+</script>
+
+{% endblock %}

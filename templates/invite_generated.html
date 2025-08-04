@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="max-w-xl mx-auto py-12 text-center">
+    <h2 class="text-2xl font-bold mb-4">Your Invitation Link</h2>
+    <p class="mb-6">Copy and send this URL to your client:</p>
+    <a href="{{ invite_url }}"
+       target="_blank"
+       class="text-indigo-600 underline break-all">
+      {{ invite_url }}
+    </a>
+  </div>
+{% endblock %}

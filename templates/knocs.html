@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HardKnocks Gym | Train Like a Fighter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Anton&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#ff0000',
+                        secondary: '#00ff00',
+                        dark: '#111111',
+                        darker: '#0a0a0a',
+                    },
+                    fontFamily: {
+                        bebas: ['Bebas Neue', 'sans-serif'],
+                        anton: ['Anton', 'sans-serif'],
+                        montserrat: ['Montserrat', 'sans-serif'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Custom CSS */
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #111111;
+            color: #fff;
+        }
+        
+        .hero-bg {
+            background-image: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80');
+            background-size: cover;
+            background-position: center;
+            height: 100vh;
+        }
+        
+        .trainer-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px -12px rgba(255, 0, 0, 0.25);
+        }
+        
+        .testimonial-slide {
+            transition: transform 0.5s ease;
+        }
+        
+        .neon-text {
+            text-shadow: 0 0 5px rgba(255,0,0,0.7), 0 0 10px rgba(255,0,0,0.4);
+        }
+        
+        .neon-box {
+            box-shadow: 0 0 10px rgba(255,0,0,0.7), 0 0 20px rgba(255,0,0,0.4);
+        }
+        
+        .schedule-cell:hover {
+            background-color: rgba(255,0,0,0.1);
+        }
+        
+        /* Mobile menu */
+        .mobile-menu {
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .mobile-menu.active {
+            transform: translateX(0);
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .animate-fadeIn {
+            animation: fadeIn 1s ease-in;
+        }
+        
+        /* Newsletter modal */
+        .newsletter-modal {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        
+        .newsletter-modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+    <!-- WhatsApp Floating Button -->
+    <div class="fixed bottom-6 right-6 z-50">
+        <a href="https://wa.me/919876543210" target="_blank" class="bg-green-500 text-white p-4 rounded-full shadow-lg flex items-center justify-center transition-all hover:bg-green-600 hover:scale-110">
+            <i class="fab fa-whatsapp text-2xl"></i>
+        </a>
+    </div>
+
+    <!-- Navigation -->
+    <header class="fixed top-0 left-0 right-0 bg-black bg-opacity-90 backdrop-filter backdrop-blur-sm z-40 border-b border-gray-800">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <a href="#" class="flex items-center">
+                <div class="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center mr-3">
+                    <i class="fas fa-dumbbell text-white text-2xl"></i>
+                </div>
+                <span class="text-red-500 font-bebas text-3xl">HARD<span class="text-white">KNOCKS</span></span>
+            </a>
+            
+            <div class="hidden md:flex space-x-8">
+                <a href="#home" class="text-white hover:text-red-500 transition font-montserrat font-semibold">Home</a>
+                <a href="#about" class="text-white hover:text-red-500 transition font-montserrat font-semibold">About</a>
+                <a href="#plans" class="text-white hover:text-red-500 transition font-montserrat font-semibold">Plans</a>
+                <a href="#schedule" class="text-white hover:text-red-500 transition font-montserrat font-semibold">Schedule</a>
+                <a href="#trainers" class="text-white hover:text-red-500 transition font-montserrat font-semibold">Trainers</a>
+                <a href="#transformations" class="text-white hover:text-red-500 transition font-montserrat font-semibold">Transformations</a>
+                <a href="#contact" class="text-white hover:text-red-500 transition font-montserrat font-semibold">Contact</a>
+            </div>
+            
+            <button id="mobile-menu-button" class="md:hidden text-white focus:outline-none">
+                <i class="fas fa-bars text-2xl"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="mobile-menu fixed top-0 right-0 bottom-0 w-full bg-black bg-opacity-95 z-50 md:hidden p-6 flex flex-col items-center justify-center">
+        <button id="close-mobile-menu" class="absolute top-6 right-6 text-white text-2xl">
+            <i class="fas fa-times"></i>
+        </button>
+        
+        <nav class="flex flex-col items-center space-y-8">
+            <a href="#home" class="text-white text-2xl font-montserrat hover:text-red-500 transition">Home</a>
+            <a href="#about" class="text-white text-2xl font-montserrat hover:text-red-500 transition">About</a>
+            <a href="#plans" class="text-white text-2xl font-montserrat hover:text-red-500 transition">Plans</a>
+            <a href="#schedule" class="text-white text-2xl font-montserrat hover:text-red-500 transition">Schedule</a>
+            <a href="#trainers" class="text-white text-2xl font-montserrat hover:text-red-500 transition">Trainers</a>
+            <a href="#transformations" class="text-white text-2xl font-montserrat hover:text-red-500 transition">Transformations</a>
+            <a href="#contact" class="text-white text-2xl font-montserrat hover:text-red-500 transition">Contact</a>
+            
+            <button class="bg-red-600 text-white px-6 py-3 rounded font-bebas text-lg tracking-wide hover:bg-red-700 transition mt-8">
+                JOIN NOW
+            </button>
+        </nav>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-bg flex items-center justify-center pt-20">
+        <div class="container mx-auto px-4 py-20 text-center">
+            <h1 class="font-bebas text-6xl md:text-8xl text-white mb-6 animate-fadeIn">
+                <span class="text-red-500 neon-text">TRAIN</span> LIKE A FIGHTER
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-300 mb-12 max-w-3xl mx-auto font-montserrat">
+                At HardKnocks Gym, we don't just build bodies - we forge warriors. Join the toughest gym in Anantnag and push your limits.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <button class="bg-red-600 text-white px-8 py-4 rounded font-bebas text-xl tracking-wide hover:bg-red-700 transition transform hover:-translate-y-1">
+                    JOIN NOW
+                </button>
+                <button class="bg-transparent border-2 border-red-600 text-white px-8 py-4 rounded font-bebas text-xl tracking-wide hover:bg-black transition transform hover:-translate-y-1">
+                    LEARN MORE
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-20 bg-darker">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="font-bebas text-5xl text-white mb-4">
+                    <span class="text-red-500">OUR</span> STORY
+                </h2>
+                <div class="w-20 h-1 bg-red-600 mx-auto"></div>
+            </div>
+            
+            <div class="flex flex-col md:flex-row items-center gap-12 mb-16">
+                <div class="md:w-1/2">
+                    <img src="/static/hard.webp" alt="HardKnocks Gym" class="rounded-lg shadow-xl w-full h-auto">
+                </div>
+                <div class="md:w-1/2">
+                    <h3 class="font-bebas text-4xl text-white mb-6">
+                        FROM SMALL CLUB TO <span class="text-red-500">ANANTNAG'S TOP GYM</span>
+                    </h3>
+                    <p class="text-gray-300 mb-4 font-montserrat">
+                        Founded in 2015 by , HardKnocks started as a small GYM in K.P. Road. What began with just two heavy bags and a squat rack has grown into Anantnag's premier fitness destination, with state-of-the-art equipment.
+                    </p>
+                    <p class="text-gray-300 mb-6 font-montserrat">
+                        Our philosophy is simple: Train hard, respect everyone, and leave your ego at the door. We're proud to have helped over 200 members transform their bodies and lives.
+                    </p>
+                    <div class="grid grid-cols-2 gap-6 mt-10">
+                        <div class="flex items-center">
+                            <div class="bg-red-600 w-12 h-12 rounded-full flex items-center justify-center mr-4">
+                                <i class="fas fa-dumbbell text-white text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bebas text-2xl text-white">12/6 ACCESS</h4>
+                                <p class="text-gray-400 font-montserrat text-sm">For all members</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="bg-red-600 w-12 h-12 rounded-full flex items-center justify-center mr-4">
+                                <i class="fas fa-users text-white text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bebas text-2xl text-white">3 TRAINERS</h4>
+                                <p class="text-gray-400 font-montserrat text-sm">Experts in their fields</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="bg-red-600 w-12 h-12 rounded-full flex items-center justify-center mr-4">
+                                <i class="fas fa-calendar-alt text-white text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bebas text-2xl text-white">Open 6 days</h4>
+                                <p class="text-gray-400 font-montserrat text-sm">Weekly</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="bg-red-600 w-12 h-12 rounded-full flex items-center justify-center mr-4">
+                                <i class="fas fa-trophy text-white text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bebas text-2xl text-white">10 CHAMPIONS</h4>
+                                <p class="text-gray-400 font-montserrat text-sm">Trained at HardKnocks</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Membership Plans -->
+    <section id="plans" class="py-20 bg-black">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="font-bebas text-5xl text-white mb-4">
+                    <span class="text-red-500">MEMBERSHIP</span> PLANS
+                </h2>
+                <p class="text-gray-400 max-w-2xl mx-auto font-montserrat">
+                    Choose the plan that fits your fitness journey. All memberships include free parking, locker access, and towel service.
+                </p>
+                <div class="w-20 h-1 bg-red-600 mx-auto mt-4"></div>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                <!-- Basic Plan -->
+                <div class="bg-darker rounded-lg p-8 border border-gray-800 hover:border-red-500 transition">
+                    <div class="text-center mb-8">
+                        <h3 class="font-bebas text-3xl text-white mb-2">BASIC</h3>
+                        <p class="text-gray-400 font-montserrat mb-4">Cardio Only</p>
+                        <div class="flex justify-center items-end mb-4">
+                            <span class="font-bebas text-5xl text-red-500">₹799</span>
+                            <span class="font-montserrat text-gray-400 mb-1">/month</span>
+                        </div>
+                    </div>
+                    
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-center font-montserrat text-gray-300">
+                            <i class="fas fa-check text-red-500 mr-2"></i> Unlimited Cardio Access
+                        </li>
+                        <li class="flex items-center font-montserrat text-gray-300">
+                            <i class="fas fa-check text-red-500 mr-2"></i> Open 7 AM - 10 PM
+                        </li>
+                        <li class="flex items-center font-montserrat text-gray-300">
+                            <i class="fas fa-check text-red-500 mr-2"></i> Locker Access
+                        </li>
+                        
+        
+                    </ul>
+                    
+                    <button class="w-full bg-gray-800 text-white py-3 rounded font-bebas text-lg tracking-wide hover:bg-red-600 transition">
+                        SELECT PLAN
+                    </button>
+                </div>
+                
+                <!-- Premium Plan (Featured) -->
+                <div class="bg-darker rounded-lg p-8 border-2 border-red-500 transform scale-105 relative">
+                    <div class="absolute top-0 right-0 bg-red-600 text-white px-4 py-1 font-bebas -mt-3 -mr-3 rounded">
+                        POPULAR
+                    </div>
+                    <div class="text-center mb-8">
+                        <h3 class="font-bebas text-3xl text-white mb-2">PREMIUM</h3>
+                        <p class="text-gray-400 font-montserrat mb-4">Full Gym</p>
+                        <div class="flex justify-center items-end mb-4">
+                            <span class="font-bebas text-5xl text-red-500">₹1,199</span>
+                            <span class="font-montserrat text-gray-400 mb-1">/month</span>
+                        </div>
+                    </div>
+                    
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-center font-montserrat text-gray-300">
+                            <i class="fas fa-check text-red-500 mr-2"></i> Unlimited Gym Access (12/6)
+                        </li>
+                        <li class="flex items-center font-montserrat text-gray-300">
+                            <i class="fas fa-check text-red-500 mr-2"></i> All training Included
+                        </li>
+                        <li class="flex items-center font-montserrat text-gray-300">
+                            <i class="fas fa-check text-red-500 mr-2"></i> Locker Access
+                        </li>
+                        
+                        
+                    </ul>
+                    
+                    <button class="w-full bg-red-600 text-white py-3 rounded font-bebas text-lg tracking-wide hover:bg-red-700 transition">
+                        SELECT PLAN
+                    </button>
+                </div>
+                
+                <!-- Annual Plan -->
+                <div class="bg-darker rounded-lg p-8 border border-gray-800 hover:border-red-500 transition">
+                    <div class="text-center mb-8">
+                        <h3 class="font-bebas text-3xl text-white mb-2">ANNUAL</h3>
+                        <p class="text-gray-400 font-montserrat mb-4">Best Value Package</p>
+                        <div class="flex justify-center items-end mb-4">
+                            <span class="font-bebas text-5xl text-red-500">₹14,500</span>
+                            <span class="font-montserrat text-gray-400 mb-1">/year</span>
+                        </div>
+                        <p class="text-red-500 font-montserrat text-sm mb-4">Save ₹12,000</p>
+                    </div>
+                    
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-center font-montserrat text-gray-300">
+                            <i class="fas fa-check text-red-500 mr-2"></i> All Premium Benefits
+                        </li>
+                        <li class="flex items-center font-montserrat text-gray-300">
+                            <i class="fas fa-check text-red-500 mr-2"></i> 5% PT Discount
+                        </li>
+                        <li class="flex items-center font-montserrat text-gray-300">
+                            <i class="fas fa-check text-red-500 mr-2"></i> Discount on supplements
+                        </li>
+                        
+                    </ul>
+                    
+                    <button class="w-full bg-gray-800 text-white py-3 rounded font-bebas text-lg tracking-wide hover:bg-red-600 transition">
+                        SELECT PLAN
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+   
+    <!-- Trainers Section -->
+    <section id="trainers" class="py-20 bg-black">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="font-bebas text-5xl text-white mb-4">
+                    MEET <span class="text-red-500">OUR TRAINERS</span>
+                </h2>
+                <p class="text-gray-400 max-w-2xl mx-auto font-montserrat">
+                    Our certified trainers bring expertise, passion, and motivation to every session.
+                </p>
+                <div class="w-20 h-1 bg-red-600 mx-auto mt-4"></div>
+            </div>
+            
+            <div class="grid md:grid-cols-3 lg:grid-cols-4 gap-8">
+                <!-- Trainer 1 -->
+                <div class="trainer-card bg-darker rounded-lg overflow-hidden shadow-lg transition duration-300">
+                    <img src="https://images.unsplash.com/photo-1594381898411-846e7d193883?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=774&q=80" alt="Rajesh Kumar" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="font-bebas text-2xl text-white mb-1">Riya</h3>
+                        <p class="text-red-500 font-montserrat font-semibold mb-4">MMA / Owner</p>
+                        <p class="text-gray-300 font-montserrat text-sm mb-4">
+                            Former pro fighter with 15 years coaching experience. Specializes in combat sports and functional training.
+                        </p>
+                        <div class="flex space-x-2">
+                            <span class="bg-gray-800 text-white px-2 py-1 rounded text-xs font-montserrat">Boxing</span>
+                            <span class="bg-gray-800 text-white px-2 py-1 rounded text-xs font-montserrat">Muay Thai</span>
+                            <span class="bg-gray-800 text-white px-2 py-1 rounded text-xs font-montserrat">Conditioning</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Trainer 2 -->
+                <div class="trainer-card bg-darker rounded-lg overflow-hidden shadow-lg transition duration-300">
+                    <img src="https://images.unsplash.com/photo-1549476464-37392f721d11?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=774&q=80" alt="Priya Sharma" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="font-bebas text-2xl text-white mb-1">PRIYA SHARMA</h3>
+                        <p class="text-red-500 font-montserrat font-semibold mb-4">HIIT / Strength</p>
+                        <p class="text-gray-300 font-montserrat text-sm mb-4">
+                            Competitive powerlifter with expertise in female strength training and metabolic conditioning.
+                        </p>
+                        <div class="flex space-x-2">
+                            <span class="bg-gray-800 text-white px-2 py-1 rounded text-xs font-montserrat">HIIT</span>
+                            <span class="bg-gray-800 text-white px-2 py-1 rounded text-xs font-montserrat">Powerlifting</span>
+                            <span class="bg-gray-800 text-white px-2 py-1 rounded text-xs font-montserrat">Zumba</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Trainer 3 -->
+                <div class="trainer-card bg-darker rounded-lg overflow-hidden shadow-lg transition duration-300">
+                    <img src="https://images.unsplash.com/photo-1521805103424-d8f8430e8933?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="Shivam Patel" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="font-bebas text-2xl text-white mb-1">SHIVAM PATEL</h3>
+                        <p class="text-red-500 font-montserrat font-semibold mb-4">Boxing Coach</p>
+                        <p class="text-gray-300 font-montserrat text-sm mb-4">
+                            National boxing champion with exceptional technical knowledge for beginners to advanced fighters.
+                        </p>
+                        <div class="flex space-x-2">
+                            <span class="bg-gray-800 text-white px-2 py-1 rounded text-xs font-montserrat">Boxing</span>
+                            <span class="bg-gray-800 text-white px-2 py-1 rounded text-xs font-montserrat">Defense</span>
+                            <span class="bg-gray-800 text-white px-2 py-1 rounded text-xs font-montserrat">Footwork</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Trainer 4 -->
+                <div class="trainer-card bg-darker rounded-lg overflow-hidden shadow-lg transition duration-300">
+                    <img src="https://images.unsplash.com/photo-1564460549826-f4d0f1ac2b44?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=774&q=80" alt="Amit Singh" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h3 class="font-bebas text-2xl text-white mb-1">AMIT SINGH</h3>
+                        <p class="text-red-500 font-montserrat font-semibold mb-4">Strength Coach</p>
+                        <p class="text-gray-300 font-montserrat text-sm mb-4">
+                            Former competitive strongman with specialization in powerlifting and Olympic weightlifting.
+                        </p>
+                        <div class="flex space-x-2">
+                            <span class="bg-gray-800 text-white px-2 py-1 rounded text-xs font-montserrat">Strength</span>
+                            <span class="bg-gray-800 text-white px-2 py-1 rounded text-xs font-montserrat">Powerlifting</span>
+                            <span class="bg-gray-800 text-white px-2 py-1 rounded text-xs font-montserrat">Mobility</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-12 text-center">
+                <button class="border-2 border-red-600 text-white px-8 py-4 rounded font-bebas text-xl tracking-wide hover:bg-red-600 transition transform hover:-translate-y-1">
+                    VIEW ALL TRAINERS
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Transformations Section -->
+    <section id="transformations" class="py-20 bg-darker">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="font-bebas text-5xl text-white mb-4">
+                    REAL <span class="text-red-500">TRANSFORMATIONS</span>
+                </h2>
+                <p class="text-gray-400 max-w-2xl mx-auto font-montserrat">
+                    Proof is in the results. See what our members have achieved through dedication and HardKnocks training.
+                </p>
+                <div class="w-20 h-1 bg-red-600 mx-auto mt-4"></div>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Transformation 1 -->
+                <div class="bg-black rounded-lg overflow-hidden shadow-xl">
+                    <div class="relative h-64 overflow-hidden">
+                        <div id="trans1-before" class="absolute inset-0 transition-opacity duration-500">
+                            <img src="https://images.unsplash.com/photo-1549060279-7e168fcee0c2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=687&q=80" alt="Before" class="w-full h-full object-cover">
+                            <div class="absolute bottom-0 left-0 right-0 bg-black bg-opacity-70 py-2 text-center">
+                                <span class="font-bebas text-xl text-red-500">BEFORE</span>
+                            </div>
+                        </div>
+                        <div id="trans1-after" class="absolute inset-0 transition-opacity duration-500 opacity-0">
+                            <img src="https://images.unsplash.com/photo-1571019614242-ca880ccd1d7a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=687&q=80" alt="After" class="w-full h-full object-cover">
+                            <div class="absolute bottom-0 left-0 right-0 bg-black bg-opacity-70 py-2 text-center">
+                                <span class="font-bebas text-xl text-green-500">AFTER (12 WEEKS)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-bebas text-2xl text-white mb-2">Rahul's Journey</h3>
+                        <p class="text-gray-300 font-montserrat text-sm mb-4">
+                            "From 35% body fat to 12% in 12 weeks. HardKnocks training changed my life completely."
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <button onclick="toggleTransformation('trans1')" class="text-sm bg-gray-800 text-white px-4 py-2 rounded font-montserrat font-semibold hover:bg-red-600 transition">
+                                View Transformation
+                            </button>
+                            <div class="text-xs text-gray-400 font-montserrat">
+                                <span class="text-green-500">-23kg</span> | <span class="text-red-500">+10kg muscle</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Transformation 2 -->
+                <div class="bg-black rounded-lg overflow-hidden shadow-xl">
+                    <div class="relative h-64 overflow-hidden">
+                        <div id="trans2-before" class="absolute inset-0 transition-opacity duration-500">
+                            <img src="https://images.unsplash.com/photo-1535914254981-b5012eebbd15?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="Before" class="w-full h-full object-cover">
+                            <div class="absolute bottom-0 left-0 right-0 bg-black bg-opacity-70 py-2 text-center">
+                                <span class="font-bebas text-xl text-red-500">BEFORE</span>
+                            </div>
+                        </div>
+                        <div id="trans2-after" class="absolute inset-0 transition-opacity duration-500 opacity-0">
+                            <img src="https://images.unsplash.com/photo-1583864697784-a0ef8379b0f6?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=687&q=80" alt="After" class="w-full h-full object-cover">
+                            <div class="absolute bottom-0 left-0 right-0 bg-black bg-opacity-70 py-2 text-center">
+                                <span class="font-bebas text-xl text-green-500">AFTER (16 WEEKS)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-bebas text-2xl text-white mb-2">Ananya's Story</h3>
+                        <p class="text-gray-300 font-montserrat text-sm mb-4">
+                            "Postpartum transformation with Coach Priya helped me regain my strength and confidence."
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <button onclick="toggleTransformation('trans2')" class="text-sm bg-gray-800 text-white px-4 py-2 rounded font-montserrat font-semibold hover:bg-red-600 transition">
+                                View Transformation
+                            </button>
+                            <div class="text-xs text-gray-400 font-montserrat">
+                                <span class="text-green-500">-18kg</span> | <span class="text-red-500">+300% energy</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Transformation 3 -->
+                <div class="bg-black rounded-lg overflow-hidden shadow-xl">
+                    <div class="relative h-64 overflow-hidden">
+                        <div id="trans3-before" class="absolute inset-0 transition-opacity duration-500">
+                            <img src="https://images.unsplash.com/photo-1508214886626-517cf6a9c922?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="Before" class="w-full h-full object-cover">
+                            <div class="absolute bottom-0 left-0 right-0 bg-black bg-opacity-70 py-2 text-center">
+                                <span class="font-bebas text-xl text-red-500">BEFORE</span>
+                            </div>
+                        </div>
+                        <div id="trans3-after" class="absolute inset-0 transition-opacity duration-500 opacity-0">
+                            <img src="https://images.unsplash.com/photo-1554284126-3e9d9d329551?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="After" class="w-full h-full object-cover">
+                            <div class="absolute bottom-0 left-0 right-0 bg-black bg-opacity-70 py-2 text-center">
+                                <span class="font-bebas text-xl text-green-500">AFTER (24 WEEKS)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-bebas text-2xl text-white mb-2">Vikram's Comeback</h3>
+                        <p class="text-gray-300 font-montserrat text-sm mb-4">
+                            "After knee surgery, Coach Amit got me back to competitive powerlifting in 6 months."
+                        </p>
+                        <div class="flex justify-between items-center">
+                            <button onclick="toggleTransformation('trans3')" class="text-sm bg-gray-800 text-white px-4 py-2 rounded font-montserrat font-semibold hover:bg-red-600 transition">
+                                View Transformation
+                            </button>
+                            <div class="text-xs text-gray-400 font-montserrat">
+                                <span class="text-red-500">+150kg total</span> | <span class="text-green-500">0 pain</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="py-20 bg-black">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="font-bebas text-5xl text-white mb-4">
+                    WHAT OUR <span class="text-red-500">MEMBERS SAY</span>
+                </h2>
+                <div class="w-20 h-1 bg-red-600 mx-auto mt-4"></div>
+            </div>
+            
+            <div class="max-w-5xl mx-auto">
+                <div id="testimonial-slider" class="overflow-hidden relative">
+                    <div class="flex transition-transform duration-500 ease-in-out">
+                        <!-- Testimonial 1 -->
+                        <div class="testimonial-slide min-w-full px-4">
+                            <div class="bg-darker rounded-lg p-8">
+                                <div class="flex items-center mb-6">
+                                    <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Ankit Mehra" class="w-16 h-16 rounded-full object-cover border-2 border-red-600 mr-4">
+                                    <div>
+                                        <h4 class="font-bebas text-2xl text-white">ANKIT MEHRA</h4>
+                                        <p class="text-gray-400 font-montserrat text-sm">Member since 2020</p>
+                                    </div>
+                                </div>
+                                <div class="flex mb-2 text-yellow-400">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <p class="text-gray-300 font-montserrat italic mb-6">
+                                    "When I joined HardKnocks, I couldn't do a single pull-up. Now I compete in local weightlifting tournaments. The community and coaches push you to be your best version."
+                                </p>
+                                <div class="flex items-center text-xs text-gray-400 font-montserrat">
+                                    <i class="fas fa-calendar-alt mr-2"></i>
+                                    <span>Posted on June 12, 2023</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Testimonial 2 -->
+                        <div class="testimonial-slide min-w-full px-4">
+                            <div class="bg-darker rounded-lg p-8">
+                                <div class="flex items-center mb-6">
+                                    <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Meenal Grover" class="w-16 h-16 rounded-full object-cover border-2 border-red-600 mr-4">
+                                    <div>
+                                        <h4 class="font-bebas text-2xl text-white">MEENAL GROVER</h4>
+                                        <p class="text-gray-400 font-montserrat text-sm">Member since 2021</p>
+                                    </div>
+                                </div>
+                                <div class="flex mb-2 text-yellow-400">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <p class="text-gray-300 font-montserrat italic mb-6">
+                                    "After having twins, I struggled to lose weight. The Boxing Basics class with Shivam gave me results in weeks that I couldn't achieve in years elsewhere. Love the no-nonsense approach."
+                                </p>
+                                <div class="flex items-center text-xs text-gray-400 font-montserrat">
+                                    <i class="fas fa-calendar-alt mr-2"></i>
+                                    <span>Posted on May 3, 2023</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Testimonial 3 -->
+                        <div class="testimonial-slide min-w-full px-4">
+                            <div class="bg-darker rounded-lg p-8">
+                                <div class="flex items-center mb-6">
+                                    <img src="https://randomuser.me/api/portraits/men/75.jpg" alt="Sanjay Malhotra" class="w-16 h-16 rounded-full object-cover border-2 border-red-600 mr-4">
+                                    <div>
+                                        <h4 class="font-bebas text-2xl text-white">SANJAY MALHOTRA</h4>
+                                        <p class="text-gray-400 font-montserrat text-sm">Member since 2019</p>
+                                    </div>
+                                </div>
+                                <div class="flex mb-2 text-yellow-400">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <p class="text-gray-300 font-montserrat italic mb-6">
+                                    "At 52, I'm in the best shape of my life thanks to HardKnocks. Coach Rajesh designed a program that works with my arthritis but still challenges me every session."
+                                </p>
+                                <div class="flex items-center text-xs text-gray-400 font-montserrat">
+                                    <i class="fas fa-calendar-alt mr-2"></i>
+                                    <span>Posted on April 18, 2023</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-center mt-8 space-x-2">
+                    <button id="testimonial-prev" class="w-10 h-10 flex items-center justify-center bg-gray-800 text-white rounded-full hover:bg-red-600 transition">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button id="testimonial-next" class="w-10 h-10 flex items-center justify-center bg-gray-800 text-white rounded-full hover:bg-red-600 transition">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Instagram Section -->
+    <section class="py-16 bg-darker">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="font-bebas text-5xl text-white mb-4">
+                    FOLLOW US <span class="text-red-500">ON INSTAGRAM</span>
+                </h2>
+                <p class="text-gray-400 max-w-2xl mx-auto font-montserrat">
+                    See daily workouts, transformations, and behind-the-scenes at HardKnocks.
+                </p>
+                <div class="w-20 h-1 bg-red-600 mx-auto mt-4"></div>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-1">
+                <a href="#" class="instagram-post">
+                    <img src="https://images.unsplash.com/photo-1545205597-3d9d02c29597?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="Instagram Post" class="w-full h-full object-cover">
+                    <div class="instagram-overlay">
+                        <i class="fab fa-instagram text-2xl"></i>
+                    </div>
+                </a>
+                <a href="#" class="instagram-post">
+                    <img src="https://images.unsplash.com/photo-1535914254981-b5012eebbd15?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="Instagram Post" class="w-full h-full object-cover">
+                    <div class="instagram-overlay">
+                        <i class="fab fa-instagram text-2xl"></i>
+                    </div>
+                </a>
+                <a href="#" class="instagram-post">
+                    <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="Instagram Post" class="w-full h-full object-cover">
+                    <div class="instagram-overlay">
+                        <i class="fab fa-instagram text-2xl"></i>
+                    </div>
+                </a>
+                <a href="#" class="instagram-post">
+                    <img src="https://images.unsplash.com/photo-1534258936925-c58bed479fcb?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1631&q=80" alt="Instagram Post" class="w-full h-full object-cover">
+                    <div class="instagram-overlay">
+                        <i class="fab fa-instagram text-2xl"></i>
+                    </div>
+                </a>
+                <a href="#" class="instagram-post">
+                    <img src="https://images.unsplash.com/photo-1552674605-db6dd6f9a3fb?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1632&q=80" alt="Instagram Post" class="w-full h-full object-cover">
+                    <div class="instagram-overlay">
+                        <i class="fab fa-instagram text-2xl"></i>
+                    </div>
+                </a>
+                <a href="#" class="instagram-post">
+                    <img src="https://images.unsplash.com/photo-1556817411-31ae72fa3ea0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="Instagram Post" class="w-full h-full object-cover">
+                    <div class="instagram-overlay">
+                        <i class="fab fa-instagram text-2xl"></i>
+                    </div>
+                </a>
+            </div>
+            
+            <div class="mt-12 text-center">
+                <a href="#" class="inline-block border-2 border-red-600 text-white px-8 py-4 rounded font-bebas text-xl tracking-wide hover:bg-red-600 transition transform hover:-translate-y-1">
+                    FOLLOW @HARDKNOCKSGYM
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 bg-black">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="font-bebas text-5xl text-white mb-4">
+                    GET IN <span class="text-red-500">TOUCH</span>
+                </h2>
+                <p class="text-gray-400 max-w-2xl mx-auto font-montserrat">
+                    Have questions? Want to schedule a tour? Drop us a message or visit anytime.
+                </p>
+                <div class="w-20 h-1 bg-red-600 mx-auto mt-4"></div>
+            </div>
+            
+            <div class="flex flex-col lg:flex-row gap-12">
+                <div class="lg:w-1/2">
+                    <div class="bg-darker rounded-lg p-8 shadow-lg">
+                        <h3 class="font-bebas text-3xl text-white mb-6">SEND US A MESSAGE</h3>
+                        
+                        <form>
+                            <div class="mb-6">
+                                <label for="name" class="block text-gray-300 font-montserrat font-semibold mb-2">Your Name</label>
+                                <input type="text" id="name" class="w-full bg-gray-800 rounded px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-red-600">
+                            </div>
+                            
+                            <div class="mb-6">
+                                <label for="email" class="block text-gray-300 font-montserrat font-semibold mb-2">Email Address</label>
+                                <input type="email" id="email" class="w-full bg-gray-800 rounded px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-red-600">
+                            </div>
+                            
+                            <div class="mb-6">
+                                <label for="phone" class="block text-gray-300 font-montserrat font-semibold mb-2">Phone Number</label>
+                                <input type="tel" id="phone" class="w-full bg-gray-800 rounded px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-red-600">
+                            </div>
+                            
+                            <div class="mb-6">
+                                <label for="message" class="block text-gray-300 font-montserrat font-semibold mb-2">Your Message</label>
+                                <textarea id="message" rows="5" class="w-full bg-gray-800 rounded px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-red-600"></textarea>
+                            </div>
+                            
+                            <button type="submit" class="w-full bg-red-600 text-white py-4 rounded font-bebas text-xl tracking-wide hover:bg-red-700 transition">
+                                SEND MESSAGE
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="lg:w-1/2">
+                    <div class="bg-darker rounded-lg p-8 shadow-lg mb-8">
+                        <h3 class="font-bebas text-3xl text-white mb-6">CONTACT INFO</h3>
+                        
+                        <div class="space-y-6">
+                            <div class="flex items-start">
+                                <div class="bg-red-600 w-10 h-10 rounded-full flex items-center justify-center mr-4 mt-1">
+                                    <i class="fas fa-map-marker-alt text-white"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bebas text-xl text-white mb-1">ADDRESS</h4>
+                                    <p class="text-gray-300 font-montserrat">
+                                        123 K.P. Road <br>
+                                        Near Clock Tower<br>
+                                        Anantnag, Jammu & Kashmir 192101
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="bg-red-600 w-10 h-10 rounded-full flex items-center justify-center mr-4 mt-1">
+                                    <i class="fas fa-phone-alt text-white"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bebas text-xl text-white mb-1">PHONE</h4>
+                                    <p class="text-gray-300 font-montserrat">
+                                        +91 98765 43210<br>
+                                        +91 98123 45678 (WhatsApp)
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="bg-red-600 w-10 h-10 rounded-full flex items-center justify-center mr-4 mt-1">
+                                    <i class="fas fa-envelope text-white"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bebas text-xl text-white mb-1">EMAIL</h4>
+                                    <p class="text-gray-300 font-montserrat">
+                                        info@hardknocksgym.com<br>
+                                        rajesh@hardknocksgym.com (Training inquiries)
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start">
+                                <div class="bg-red-600 w-10 h-10 rounded-full flex items-center justify-center mr-4 mt-1">
+                                    <i class="fas fa-clock text-white"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bebas text-xl text-white mb-1">HOURS</h4>
+                                    <p class="text-gray-300 font-montserrat">
+                                        Monday-Friday: 5 AM - 11 PM<br>
+                                        Saturday: 7 AM - 9 PM<br>
+                                        Sunday: 8 AM - 6 PM
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="h-96 bg-gray-800 rounded-lg overflow-hidden shadow-lg">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3307.142001507371!2d75.14713331521357!3d33.99989442644791!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x38e329bf1d91b0bd%3A0x87b6d7b9841f4125!2sK.P.%20Road%2C%20Anantnag%2C%20Jammu%20and%20Kashmir%20192101!5e0!3m2!1sen!2sin!4v1637830858739!5m2!1sen!2sin" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+  
+</body>
+</html>
